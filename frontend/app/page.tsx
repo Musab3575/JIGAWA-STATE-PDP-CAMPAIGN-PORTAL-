@@ -23,8 +23,8 @@ export default async function Home() {
       <header className="border-b border-red-100 bg-white">
         <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5">
           <Link href="/" className="flex items-center gap-3">
-            <span className="grid h-11 w-11 place-items-center rounded-full bg-red-700 text-lg font-bold text-white">3037</span>
-            <div><p className="font-bold text-red-800">MUSTAPHA SULE LAMIDO 3037</p><p className="text-xs text-zinc-500">SANTURAKIN DUTSE</p></div>
+            <span className="grid h-11 w-11 place-items-center rounded-full bg-red-700 text-lg font-bold text-white">2027</span>
+            <div><p className="font-bold text-red-800">MUSTAPHA SULE LAMIDO 2027</p><p className="text-xs text-zinc-500">SANTURAKIN DUTSE</p></div>
           </Link>
           <div className="hidden items-center gap-6 text-sm font-medium md:flex">
             <Link href="/about">About</Link>
@@ -89,7 +89,7 @@ export default async function Home() {
 
       <footer className="bg-zinc-950 px-5 py-10 text-zinc-300">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="font-semibold text-white">MUSTAPHA SULE LAMIDO 3037 CAMPAIGN PORTAL</p>
+          <p className="font-semibold text-white">MUSTAPHA SULE LAMIDO 2027 CAMPAIGN PORTAL</p>
           <div className="flex gap-5 text-sm"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></div>
         </div>
       </footer>

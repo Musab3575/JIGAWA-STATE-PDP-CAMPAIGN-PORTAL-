@@ -1,4 +1,4 @@
-# MUSTAPHA SULE LAMIDO 3037 CAMPAIGN PORTAL
+# MUSTAPHA SULE LAMIDO 2027 CAMPAIGN PORTAL
 ## SANTURAKIN DUTSE
 
 Full-stack campaign organisation portal built with Next.js, FastAPI, SQLAlchemy and PostgreSQL-compatible persistence.

@@ -79,7 +79,7 @@ from .schemas import (
 )
 
 app = FastAPI(
-    title="MUSTAPHA SULE LAMIDO 3037 Campaign Portal API",
+    title="MUSTAPHA SULE LAMIDO 2027 Campaign Portal API",
     version="1.0.0",
     docs_url="/api/docs",
     redoc_url="/api/redoc",
@@ -199,7 +199,7 @@ login_attempts: dict[str, list[datetime]] = defaultdict(list)
 @app.get("/api/health")
 @app.get("/api/v1/health")
 def health() -> dict:
-    return {"status": "ok", "service": "MUSTAPHA SULE LAMIDO 3037 Campaign Portal"}
+    return {"status": "ok", "service": "MUSTAPHA SULE LAMIDO 2027 Campaign Portal"}
 
 
 @app.post("/api/auth/login", response_model=TokenResponse)
@@ -501,7 +501,7 @@ def supporter_card(
     return HTMLResponse(
         content=f"""<!doctype html><html><head><meta charset="utf-8"><title>Supporter Card</title>
         <style>@page{{size: landscape;margin:12mm}}body{{font-family:Arial,sans-serif;display:grid;place-items:center}}.card{{width:150mm;height:80mm;border:3px solid #991b1b;border-radius:16px;padding:12mm;box-sizing:border-box}}.brand{{color:#991b1b;font-weight:800;font-size:18pt}}.name{{font-size:24pt;font-weight:800;margin-top:16mm}}.meta{{margin-top:8mm;font-size:12pt}}.notice{{margin-top:12mm;border-top:1px solid #d4d4d4;padding-top:5mm;font-size:9pt;font-weight:800;color:#444}}</style></head>
-        <body><article class="card"><div class="brand">MUSTAPHA SULE LAMIDO 3037 CAMPAIGN PORTAL</div><div class="name">{name}</div><div class="meta">{lga} · {reference}</div><div class="notice">VOLUNTARY CAMPAIGN SUPPORTER CARD — NOT AN OFFICIAL VOTER ID OR GOVERNMENT DOCUMENT.</div></article></body></html>"""
+        <body><article class="card"><div class="brand">MUSTAPHA SULE LAMIDO 2027 CAMPAIGN PORTAL</div><div class="name">{name}</div><div class="meta">{lga} · {reference}</div><div class="notice">VOLUNTARY CAMPAIGN SUPPORTER CARD — NOT AN OFFICIAL VOTER ID OR GOVERNMENT DOCUMENT.</div></article></body></html>"""
     )
 
 

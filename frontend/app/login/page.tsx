@@ -35,8 +35,8 @@ export default function LoginPage() {
     <main className="grid min-h-screen place-items-center bg-zinc-100 px-5">
       <form onSubmit={login} className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-8 shadow-lg">
         <Link href="/" className="text-sm font-semibold text-red-700">← Home</Link>
-        <div className="mt-5 grid h-12 w-12 place-items-center rounded-full bg-red-700 text-sm font-bold text-white">3037</div>
-        <h1 className="mt-5 text-2xl font-bold">MUSTAPHA SULE LAMIDO 3037</h1>
+        <div className="mt-5 grid h-12 w-12 place-items-center rounded-full bg-red-700 text-sm font-bold text-white">2027</div>
+        <h1 className="mt-5 text-2xl font-bold">MUSTAPHA SULE LAMIDO 2027</h1>
         <p className="mt-1 text-sm font-semibold text-red-700">SANTURAKIN DUTSE — Portal Login</p>
         <p className="mt-2 text-sm text-zinc-500">Authorised organisational personnel only.</p>
         {error && <div className="mt-5 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
