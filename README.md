@@ -41,3 +41,14 @@ The local default is SQLite. For PostgreSQL 18, set:
 ```text
 DATABASE_URL=postgresql+psycopg://campaign:change-me@localhost:5432/jigawa_pdp_campaign_db
 ```
+
+## Documentation
+
+- [Local development](LOCAL_DEVELOPMENT.md)
+- [Backup and recovery](BACKUP_RECOVERY.md)
+
+## Current implementation status
+
+The repository includes the public website, authentication, council and directorate data, membership registration and review APIs, meetings, tasks, finance approval with separation of duties, notifications, reports, geography APIs, and private document upload/download.
+
+Dedicated directorate workspaces, supporter-card generation, full CMS editing, CSV geography imports, and comprehensive automated test coverage remain outstanding or require product configuration.

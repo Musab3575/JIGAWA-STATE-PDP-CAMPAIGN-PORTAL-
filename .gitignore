@@ -4,5 +4,6 @@ __pycache__/
 .pytest_cache/
 .env
 campaign.db
+backend/storage/
 frontend/node_modules/
 frontend/.next/

@@ -60,6 +60,8 @@ class MembershipIn(BaseModel):
 class MembershipOut(MembershipIn):
     id: int
     status: str
+    reference: str | None = None
+    application_status: str
     created_at: datetime
     model_config = {"from_attributes": True}
 
@@ -86,4 +88,106 @@ class AnnouncementIn(BaseModel):
 class AnnouncementOut(AnnouncementIn):
     id: int
     published_at: datetime | None = None
+    model_config = {"from_attributes": True}
+
+
+class MembershipReview(BaseModel):
+    status: str
+    correction_notes: str | None = None
+
+
+class MeetingIn(BaseModel):
+    title: str = Field(min_length=2)
+    description: str | None = None
+    starts_at: datetime
+    ends_at: datetime | None = None
+    venue: str | None = None
+    directorate_id: int | None = None
+    agenda: str | None = None
+
+
+class MeetingOut(MeetingIn):
+    id: int
+    status: str
+    minutes: str | None = None
+    created_by_id: int
+    created_at: datetime
+    model_config = {"from_attributes": True}
+
+
+class TaskIn(BaseModel):
+    title: str = Field(min_length=2)
+    description: str | None = None
+    status: str = "Pending"
+    priority: str = "Normal"
+    due_date: str | None = None
+    assignee_id: int | None = None
+    directorate_id: int | None = None
+
+
+class TaskOut(TaskIn):
+    id: int
+    created_by_id: int | None = None
+    created_at: datetime
+    model_config = {"from_attributes": True}
+
+
+class FinanceRequestIn(BaseModel):
+    description: str = Field(min_length=3)
+    amount: float = Field(gt=0)
+    category: str = Field(min_length=2)
+
+
+class FinanceRequestOut(FinanceRequestIn):
+    id: int
+    reference: str
+    status: str
+    requested_by_id: int
+    approver_id: int | None = None
+    created_at: datetime
+    model_config = {"from_attributes": True}
+
+
+class FinanceDecision(BaseModel):
+    decision: str
+    comment: str | None = None
+
+
+class NotificationOut(BaseModel):
+    id: int
+    title: str
+    body: str
+    type: str
+    is_read: bool
+    created_at: datetime
+    model_config = {"from_attributes": True}
+
+
+class GeographyIn(BaseModel):
+    level: str
+    name: str = Field(min_length=2)
+    parent_id: int | None = None
+    source: str | None = None
+    verified_date: str | None = None
+    is_verified: bool = False
+
+
+class GeographyOut(GeographyIn):
+    id: int
+    model_config = {"from_attributes": True}
+
+
+class DocumentOut(BaseModel):
+    id: int
+    title: str
+    description: str | None = None
+    category: str | None = None
+    directorate_id: int | None = None
+    reference: str | None = None
+    original_name: str
+    mime_type: str
+    size_bytes: int
+    status: str
+    uploader_id: int
+    created_at: datetime
     model_config = {"from_attributes": True}

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import AdminShell from "@/components/AdminShell";
 
 type Stats = Record<string, number>;
 
@@ -30,21 +31,7 @@ export default function AdminPage() {
   }, [router]);
 
   return (
-    <main className="min-h-screen bg-zinc-100">
-      <aside className="fixed hidden h-screen w-64 bg-red-950 p-6 text-white md:block">
-        <p className="font-bold">Jigawa PDP 2027</p>
-        <nav className="mt-10 grid gap-2 text-sm">
-          {["Overview", "Campaign Council", "Directorates", "Membership", "Events", "Announcements"].map((item) => (
-            <button key={item} className="rounded-lg px-3 py-3 text-left text-red-100 hover:bg-white/10">{item}</button>
-          ))}
-        </nav>
-        <button onClick={() => { localStorage.removeItem("campaign_token"); router.push("/login"); }} className="absolute bottom-6 left-6 rounded-lg border border-white/20 px-4 py-2 text-sm">Sign out</button>
-      </aside>
-      <div className="md:ml-64">
-        <header className="flex h-16 items-center border-b border-zinc-200 bg-white px-6">
-          <h1 className="font-bold">Administration Overview</h1>
-        </header>
-        <section className="p-6">
+    <AdminShell title="Administration Overview">
           {error && <div className="mb-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>}
           {!stats ? (
             <div className="rounded-xl border border-zinc-200 bg-white p-8 text-zinc-500">Loading dashboard...</div>
@@ -65,8 +52,6 @@ export default function AdminPage() {
               ))}
             </div>
           )}
-        </section>
-      </div>
-    </main>
+    </AdminShell>
   );
 }
