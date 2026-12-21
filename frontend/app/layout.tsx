@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "MUSTAPHA SULE LAMIDO 3037 CAMPAIGN PORTAL",
+  title: "MUSTAPHA SULE LAMIDO 2027 CAMPAIGN PORTAL",
   description: "SANTURAKIN DUTSE — Campaign Management and Organisational Operations Platform",
 };
 

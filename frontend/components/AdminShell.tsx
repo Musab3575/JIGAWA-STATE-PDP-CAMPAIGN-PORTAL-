@@ -34,7 +34,7 @@ export default function AdminShell({ title, children }: { title: string; childre
     <main className="min-h-screen bg-zinc-100">
       {menuOpen && <button aria-label="Close navigation" className="fixed inset-0 z-40 bg-black/40 md:hidden" onClick={() => setMenuOpen(false)} />}
       <aside className={`${menuOpen ? "translate-x-0" : "-translate-x-full"} fixed z-50 h-screen w-64 bg-red-950 p-6 text-white transition-transform md:translate-x-0`}>
-        <p className="text-sm font-bold leading-tight">MUSTAPHA SULE LAMIDO 3037</p>
+        <p className="text-sm font-bold leading-tight">MUSTAPHA SULE LAMIDO 2027</p>
         <p className="mt-1 text-xs text-red-200">SANTURAKIN DUTSE</p>
         <nav className="mt-10 grid gap-1 text-sm">
           {links.map(([label, href]) => (
