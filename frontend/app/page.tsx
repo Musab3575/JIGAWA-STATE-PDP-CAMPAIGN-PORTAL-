@@ -26,7 +26,9 @@ export default async function Home() {
             <div><p className="font-bold text-red-800">Jigawa State PDP</p><p className="text-xs text-zinc-500">Campaign 2027</p></div>
           </Link>
           <div className="hidden items-center gap-6 text-sm font-medium md:flex">
+            <Link href="/about">About</Link>
             <Link href="/council">Campaign Council</Link>
+            <Link href="/directorates">Directorates</Link>
             <Link href="/membership">Membership</Link>
             <Link href="/login" className="rounded-lg bg-red-700 px-4 py-2 text-white">Portal Login</Link>
           </div>
