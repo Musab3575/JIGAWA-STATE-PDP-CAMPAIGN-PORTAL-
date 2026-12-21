@@ -1,5 +1,5 @@
-# JIGAWA-STATE-PDP-CAMPAIGN-PORTAL-
-# Jigawa PDP 2027 Campaign Portal
+# MUSTAPHA SULE LAMIDO 3037 CAMPAIGN PORTAL
+## SANTURAKIN DUTSE
 
 Full-stack campaign organisation portal built with Next.js, FastAPI, SQLAlchemy and PostgreSQL-compatible persistence.
 
@@ -29,10 +29,7 @@ API documentation: `http://localhost:8000/api/docs`.
 
 ## Initial administrator
 
-- Email: `admin@jigawapdp.org`
-- Password: `ChangeMe123!`
-
-Change this password immediately after the first deployment.
+Configure `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD`, and optionally `BOOTSTRAP_ADMIN_NAME` before the first backend startup. The application does not create an administrator with a publicly known password.
 
 ## Database
 

@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { API_URL } from "@/lib/api";
 
 export const instant = false;
 
 async function getJson(path: string) {
   try {
-    const response = await fetch(`http://localhost:8000${path}`, { cache: "no-store" });
+    const response = await fetch(`${API_URL}${path}`, { cache: "no-store" });
     return response.ok ? response.json() : [];
   } catch {
     return [];
@@ -22,8 +23,8 @@ export default async function Home() {
       <header className="border-b border-red-100 bg-white">
         <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5">
           <Link href="/" className="flex items-center gap-3">
-            <span className="grid h-11 w-11 place-items-center rounded-full bg-red-700 text-lg font-bold text-white">PDP</span>
-            <div><p className="font-bold text-red-800">Jigawa State PDP</p><p className="text-xs text-zinc-500">Campaign 2027</p></div>
+            <span className="grid h-11 w-11 place-items-center rounded-full bg-red-700 text-lg font-bold text-white">3037</span>
+            <div><p className="font-bold text-red-800">MUSTAPHA SULE LAMIDO 3037</p><p className="text-xs text-zinc-500">SANTURAKIN DUTSE</p></div>
           </Link>
           <div className="hidden items-center gap-6 text-sm font-medium md:flex">
             <Link href="/about">About</Link>
@@ -38,7 +39,7 @@ export default async function Home() {
       <section className="bg-gradient-to-br from-red-950 via-red-800 to-red-700 text-white">
         <div className="mx-auto grid max-w-7xl gap-10 px-5 py-20 md:grid-cols-[1.4fr_0.6fr]">
           <div>
-            <p className="mb-4 text-sm font-semibold uppercase tracking-[0.2em] text-red-200">Jigawa State 2027</p>
+            <p className="mb-4 text-sm font-semibold uppercase tracking-[0.2em] text-red-200">SANTURAKIN DUTSE</p>
             <h1 className="max-w-3xl text-4xl font-bold leading-tight md:text-6xl">Organising for a stronger democratic future.</h1>
             <p className="mt-6 max-w-2xl text-lg text-red-100">A coordinated organisational portal for programmes, administration and accountable public engagement.</p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -88,7 +89,7 @@ export default async function Home() {
 
       <footer className="bg-zinc-950 px-5 py-10 text-zinc-300">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="font-semibold text-white">Jigawa State PDP Campaign Organisation</p>
+          <p className="font-semibold text-white">MUSTAPHA SULE LAMIDO 3037 CAMPAIGN PORTAL</p>
           <div className="flex gap-5 text-sm"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></div>
         </div>
       </footer>

@@ -1,8 +1,10 @@
 export const instant = false;
+import { API_URL } from "@/lib/api";
+import Link from "next/link";
 
 async function getCouncil() {
   try {
-    const response = await fetch("http://localhost:8000/api/council", { cache: "no-store" });
+    const response = await fetch(`${API_URL}/api/v1/council`, { cache: "no-store" });
     return response.ok ? response.json() : [];
   } catch {
     return [];
@@ -14,7 +16,7 @@ export default async function CouncilPage() {
   return (
     <main className="min-h-screen bg-zinc-50 px-5 py-12">
       <div className="mx-auto max-w-7xl">
-        <a href="/" className="text-sm font-semibold text-red-700">← Home</a>
+        <Link href="/" className="text-sm font-semibold text-red-700">← Home</Link>
         <h1 className="mt-4 text-4xl font-bold">Campaign Council</h1>
         <p className="mt-3 text-zinc-600">Official organisational leadership and council directory.</p>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

@@ -1,15 +1,24 @@
 from datetime import datetime, timedelta
 from uuid import uuid4
 from collections import defaultdict
+from html import escape
 
 from pathlib import Path
 from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile, status
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from .auth import create_access_token, get_current_user, hash_password, require_roles, verify_password
+from .auth import (
+    create_access_token,
+    create_refresh_token,
+    decode_refresh_token,
+    get_current_user,
+    hash_password,
+    require_roles,
+    verify_password,
+)
 from .config import settings
 from .database import Base, engine, get_db
 from .models import (
@@ -34,6 +43,7 @@ from .models import (
     Task,
     User,
     UserRole,
+    LoginHistory,
 )
 from .schemas import (
     AnnouncementIn,
@@ -59,12 +69,17 @@ from .schemas import (
     LoginRequest,
     MembershipIn,
     MembershipOut,
+    RefreshRequest,
     TokenResponse,
+    UserCreate,
     UserOut,
+    UserUpdate,
+    PasswordChange,
+    AdminPasswordReset,
 )
 
 app = FastAPI(
-    title="Jigawa PDP 2027 Campaign Portal API",
+    title="MUSTAPHA SULE LAMIDO 3037 Campaign Portal API",
     version="1.0.0",
     docs_url="/api/docs",
     redoc_url="/api/redoc",
@@ -91,12 +106,16 @@ def seed_database() -> None:
 
     db = SessionLocal()
     try:
-        if db.scalar(select(User).where(User.email == "admin@jigawapdp.org")) is None:
+        if (
+            settings.bootstrap_admin_email
+            and settings.bootstrap_admin_password
+            and db.scalar(select(User).where(User.email == settings.bootstrap_admin_email.lower())) is None
+        ):
             db.add(
                 User(
-                    name="Portal Administrator",
-                    email="admin@jigawapdp.org",
-                    password_hash=hash_password("ChangeMe123!"),
+                    name=settings.bootstrap_admin_name,
+                    email=settings.bootstrap_admin_email.lower(),
+                    password_hash=hash_password(settings.bootstrap_admin_password),
                     role=UserRole.SUPER_ADMIN.value,
                 )
             )
@@ -180,7 +199,7 @@ login_attempts: dict[str, list[datetime]] = defaultdict(list)
 @app.get("/api/health")
 @app.get("/api/v1/health")
 def health() -> dict:
-    return {"status": "ok", "service": "Jigawa PDP Campaign Portal"}
+    return {"status": "ok", "service": "MUSTAPHA SULE LAMIDO 3037 Campaign Portal"}
 
 
 @app.post("/api/auth/login", response_model=TokenResponse)
@@ -194,14 +213,144 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
     login_attempts[key].append(now)
     user = db.scalar(select(User).where(User.email == payload.email.lower()))
     if user is None or not verify_password(payload.password, user.password_hash) or not user.is_active:
+        db.add(LoginHistory(email=payload.email.lower(), ip_address=key, success=False))
+        db.commit()
         raise HTTPException(status_code=401, detail="Invalid email or password")
-    return TokenResponse(access_token=create_access_token(user))
+    refresh_token = create_refresh_token(user)
+    user.refresh_token_hash = hash_password(refresh_token)
+    db.add(LoginHistory(user_id=user.id, email=user.email, ip_address=key, success=True))
+    db.commit()
+    return TokenResponse(access_token=create_access_token(user), refresh_token=refresh_token)
+
+
+@app.post("/api/v1/auth/refresh", response_model=TokenResponse)
+def refresh_session(payload: RefreshRequest, db: Session = Depends(get_db)) -> TokenResponse:
+    user_id = decode_refresh_token(payload.refresh_token)
+    user = db.get(User, user_id)
+    if user is None or not user.is_active or not user.refresh_token_hash or not verify_password(payload.refresh_token, user.refresh_token_hash):
+        raise HTTPException(status_code=401, detail="Invalid or expired refresh token")
+    new_refresh_token = create_refresh_token(user)
+    user.refresh_token_hash = hash_password(new_refresh_token)
+    db.commit()
+    return TokenResponse(access_token=create_access_token(user), refresh_token=new_refresh_token)
 
 
 @app.get("/api/me", response_model=UserOut)
 @app.get("/api/v1/me", response_model=UserOut)
 def me(user: User = Depends(get_current_user)) -> User:
     return user
+
+
+@app.post("/api/v1/auth/change-password")
+def change_password(
+    payload: PasswordChange,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    if not verify_password(payload.current_password, user.password_hash):
+        raise HTTPException(401, "Current password is incorrect")
+    user.password_hash = hash_password(payload.new_password)
+    user.refresh_token_hash = None
+    db.commit()
+    db.add(AuditLog(user_id=user.id, action="change_password", resource="user", resource_id=user.id))
+    db.commit()
+    return {"status": "Password changed"}
+
+
+@app.post("/api/v1/users/{user_id}/reset-password", response_model=UserOut)
+def admin_reset_password(
+    user_id: int,
+    payload: AdminPasswordReset,
+    db: Session = Depends(get_db),
+    actor: User = Depends(require_roles(UserRole.SUPER_ADMIN.value, UserRole.SYSTEM_ADMIN.value)),
+):
+    item = db.get(User, user_id)
+    if item is None:
+        raise HTTPException(404, "User not found")
+    item.password_hash = hash_password(payload.new_password)
+    item.refresh_token_hash = None
+    db.commit()
+    db.refresh(item)
+    db.add(AuditLog(user_id=actor.id, action="reset_password", resource="user", resource_id=item.id))
+    db.commit()
+    return item
+
+
+@app.get("/api/v1/users", response_model=list[UserOut])
+def list_users(
+    db: Session = Depends(get_db),
+    user: User = Depends(require_roles(UserRole.SUPER_ADMIN.value, UserRole.SYSTEM_ADMIN.value)),
+):
+    return db.scalars(select(User).order_by(User.name)).all()
+
+
+@app.post("/api/v1/users", response_model=UserOut, status_code=201)
+def create_user(
+    payload: UserCreate,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_roles(UserRole.SUPER_ADMIN.value, UserRole.SYSTEM_ADMIN.value)),
+):
+    if payload.role not in {role.value for role in UserRole}:
+        raise HTTPException(422, "Invalid user role")
+    if db.scalar(select(User).where(User.email == payload.email.lower())):
+        raise HTTPException(409, "User already exists")
+    item = User(
+        name=payload.name,
+        email=payload.email.lower(),
+        password_hash=hash_password(payload.password),
+        role=payload.role,
+        is_active=payload.is_active,
+    )
+    db.add(item)
+    db.commit()
+    db.refresh(item)
+    db.add(AuditLog(user_id=user.id, action="create", resource="user", resource_id=item.id))
+    db.commit()
+    return item
+
+
+@app.patch("/api/v1/users/{user_id}", response_model=UserOut)
+def update_user(
+    user_id: int,
+    payload: UserUpdate,
+    db: Session = Depends(get_db),
+    actor: User = Depends(require_roles(UserRole.SUPER_ADMIN.value, UserRole.SYSTEM_ADMIN.value)),
+):
+    item = db.get(User, user_id)
+    if item is None:
+        raise HTTPException(404, "User not found")
+    if payload.role is not None:
+        if payload.role not in {role.value for role in UserRole}:
+            raise HTTPException(422, "Invalid user role")
+        item.role = payload.role
+    if payload.name is not None:
+        item.name = payload.name
+    if payload.is_active is not None:
+        item.is_active = payload.is_active
+    db.commit()
+    db.refresh(item)
+    db.add(AuditLog(user_id=actor.id, action="update", resource="user", resource_id=item.id))
+    db.commit()
+    return item
+
+
+@app.get("/api/v1/users/login-history")
+def login_history(
+    db: Session = Depends(get_db),
+    user: User = Depends(require_roles(UserRole.SUPER_ADMIN.value, UserRole.SYSTEM_ADMIN.value, UserRole.AUDITOR.value)),
+):
+    rows = db.scalars(select(LoginHistory).order_by(LoginHistory.created_at.desc()).limit(500)).all()
+    return [
+        {
+            "id": row.id,
+            "user_id": row.user_id,
+            "email": row.email,
+            "ip_address": row.ip_address,
+            "success": row.success,
+            "created_at": row.created_at,
+        }
+        for row in rows
+    ]
 
 
 @app.get("/api/council", response_model=list[CouncilMemberOut])
@@ -327,6 +476,33 @@ def review_membership(
     db.add(AuditLog(user_id=user.id, action="review", resource="membership", resource_id=item.id, detail=payload.status))
     db.commit()
     return item
+
+
+@app.get("/api/v1/memberships/{membership_id}/supporter-card", response_class=HTMLResponse)
+def supporter_card(
+    membership_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_roles(
+        UserRole.SUPER_ADMIN.value,
+        UserRole.SYSTEM_ADMIN.value,
+        UserRole.DIRECTOR_GENERAL.value,
+        UserRole.SECRETARY.value,
+        UserRole.MEMBERSHIP_OFFICER.value,
+    )),
+):
+    item = db.get(Membership, membership_id)
+    if item is None:
+        raise HTTPException(404, "Membership application not found")
+    if item.application_status != "Approved":
+        raise HTTPException(409, "A supporter card is available only for approved memberships")
+    name = escape(item.full_name)
+    reference = escape(item.reference or "Not assigned")
+    lga = escape(item.lga)
+    return HTMLResponse(
+        content=f"""<!doctype html><html><head><meta charset="utf-8"><title>Supporter Card</title>
+        <style>@page{{size: landscape;margin:12mm}}body{{font-family:Arial,sans-serif;display:grid;place-items:center}}.card{{width:150mm;height:80mm;border:3px solid #991b1b;border-radius:16px;padding:12mm;box-sizing:border-box}}.brand{{color:#991b1b;font-weight:800;font-size:18pt}}.name{{font-size:24pt;font-weight:800;margin-top:16mm}}.meta{{margin-top:8mm;font-size:12pt}}.notice{{margin-top:12mm;border-top:1px solid #d4d4d4;padding-top:5mm;font-size:9pt;font-weight:800;color:#444}}</style></head>
+        <body><article class="card"><div class="brand">MUSTAPHA SULE LAMIDO 3037 CAMPAIGN PORTAL</div><div class="name">{name}</div><div class="meta">{lga} · {reference}</div><div class="notice">VOLUNTARY CAMPAIGN SUPPORTER CARD — NOT AN OFFICIAL VOTER ID OR GOVERNMENT DOCUMENT.</div></article></body></html>"""
+    )
 
 
 @app.get("/api/events", response_model=list[EventOut])

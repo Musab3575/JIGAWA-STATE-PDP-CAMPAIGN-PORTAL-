@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { API_URL } from "@/lib/api";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -13,7 +15,7 @@ export default function LoginPage() {
     setLoading(true);
     setError("");
     const form = new FormData(event.currentTarget);
-    const response = await fetch("http://localhost:8000/api/auth/login", {
+    const response = await fetch(`${API_URL}/api/v1/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(Object.fromEntries(form)),
@@ -25,15 +27,17 @@ export default function LoginPage() {
       return;
     }
     localStorage.setItem("campaign_token", data.access_token);
+    if (data.refresh_token) localStorage.setItem("campaign_refresh_token", data.refresh_token);
     router.push("/admin");
   }
 
   return (
     <main className="grid min-h-screen place-items-center bg-zinc-100 px-5">
       <form onSubmit={login} className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-8 shadow-lg">
-        <a href="/" className="text-sm font-semibold text-red-700">← Home</a>
-        <div className="mt-5 grid h-12 w-12 place-items-center rounded-full bg-red-700 font-bold text-white">PDP</div>
-        <h1 className="mt-5 text-3xl font-bold">Secure Portal Login</h1>
+        <Link href="/" className="text-sm font-semibold text-red-700">← Home</Link>
+        <div className="mt-5 grid h-12 w-12 place-items-center rounded-full bg-red-700 text-sm font-bold text-white">3037</div>
+        <h1 className="mt-5 text-2xl font-bold">MUSTAPHA SULE LAMIDO 3037</h1>
+        <p className="mt-1 text-sm font-semibold text-red-700">SANTURAKIN DUTSE — Portal Login</p>
         <p className="mt-2 text-sm text-zinc-500">Authorised organisational personnel only.</p>
         {error && <div className="mt-5 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
         <label className="mt-6 grid gap-2 text-sm font-semibold">Email<input name="email" type="email" required className="rounded-lg border border-zinc-300 px-3 py-3 font-normal" /></label>
