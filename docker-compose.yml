@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_DB: jigawa_pdp_campaign_db
       POSTGRES_USER: campaign
-      POSTGRES_PASSWORD: change-me
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
     ports:
       - "5432:5432"
     volumes:
@@ -13,8 +13,8 @@ services:
   backend:
     build: ./backend
     environment:
-      DATABASE_URL: postgresql+psycopg://campaign:change-me@postgres:5432/jigawa_pdp_campaign_db
-      JWT_SECRET: replace-for-production
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://campaign:${POSTGRES_PASSWORD}@postgres:5432/jigawa_pdp_campaign_db}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
       CORS_ORIGINS: http://localhost:3000
     ports:
       - "8000:8000"

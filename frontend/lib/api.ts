@@ -19,3 +19,39 @@ export async function apiGet<T>(path: string): Promise<T> {
   }
   return response.json();
 }
+
+export async function apiPost<T>(path: string, body: unknown): Promise<T> {
+  const response = await fetch(`${API_URL}${path}`, {
+    method: "POST",
+    cache: "no-store",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) {
+    let detail = "The request could not be completed.";
+    try {
+      const data = await response.json();
+      detail = data.detail || detail;
+    } catch {}
+    throw new Error(detail);
+  }
+  return response.json();
+}
+
+export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
+  const response = await fetch(`${API_URL}${path}`, {
+    method: "PATCH",
+    cache: "no-store",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) {
+    let detail = "The request could not be completed.";
+    try {
+      const data = await response.json();
+      detail = data.detail || detail;
+    } catch {}
+    throw new Error(detail);
+  }
+  return response.json();
+}

@@ -10,6 +10,7 @@ class LoginRequest(BaseModel):
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
+    refresh_token: str | None = None
 
 
 class UserOut(BaseModel):
@@ -19,6 +20,33 @@ class UserOut(BaseModel):
     role: str
     is_active: bool
     model_config = {"from_attributes": True}
+
+
+class RefreshRequest(BaseModel):
+    refresh_token: str
+
+
+class UserCreate(BaseModel):
+    name: str = Field(min_length=2, max_length=150)
+    email: EmailStr
+    password: str = Field(min_length=12)
+    role: str
+    is_active: bool = True
+
+
+class UserUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=2, max_length=150)
+    role: str | None = None
+    is_active: bool | None = None
+
+
+class PasswordChange(BaseModel):
+    current_password: str = Field(min_length=8)
+    new_password: str = Field(min_length=12)
+
+
+class AdminPasswordReset(BaseModel):
+    new_password: str = Field(min_length=12)
 
 
 class CouncilMemberIn(BaseModel):

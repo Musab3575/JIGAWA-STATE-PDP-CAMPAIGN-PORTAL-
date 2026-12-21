@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Jigawa PDP 2027",
-  description: "Campaign Management and Organisational Operations Portal",
+  title: "MUSTAPHA SULE LAMIDO 3037 CAMPAIGN PORTAL",
+  description: "SANTURAKIN DUTSE — Campaign Management and Organisational Operations Platform",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

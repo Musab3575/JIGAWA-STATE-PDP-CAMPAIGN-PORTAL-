@@ -29,6 +29,19 @@ class User(Base):
     role: Mapped[str] = mapped_column(String(50), default=UserRole.PUBLIC_USER.value)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    password_reset_token_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    password_reset_expires_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    refresh_token_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
+
+
+class LoginHistory(Base):
+    __tablename__ = "login_history"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    email: Mapped[str] = mapped_column(String(255), index=True)
+    ip_address: Mapped[str | None] = mapped_column(String(45), nullable=True)
+    success: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 
 class CouncilMember(Base):
